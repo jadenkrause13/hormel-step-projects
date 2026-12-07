@@ -1,0 +1,124 @@
+\documentclass{article}
+
+\title{Boundary Value Problems and Shooting Methods}
+\author{Jaden Krause}
+\date{November 30, 2026}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\makeatletter
+\renewcommand{\topfraction}{0.95}           % Allow figures to use up to 95% of the page top
+\renewcommand{\textfraction}{0.05}          % Allow text to take as little as 5% of the page 
+\renewcommand{\bottomfraction}{0.95}        % Allow figures to use up to 95% of the page bottom
+\renewcommand{\floatpagefraction}{0.85}     % Allow a float page to be created even if it's only 20% full
+\setcounter{topnumber}{4}                   % Allow up to 4 figures at the top of a page
+\setcounter{bottomnumber}{4}                % Allow up to 4 figures at the bottom of a page
+\setcounter{totalnumber}{8}                 % Allow up to 8 total figures per page
+\makeatother
+\begin{document}
+\maketitle
+
+\section{Introduction}
+We have previously looked at Initial Value Problems (IVP's), in which a second-degree differential equation 
+$y''$ is given along with initial values for the functions $y$ and $y'$. Then, a method such as Euler's Method 
+or Runge Kutta 4 was used to approximate the values that proceeded from those initial values. In this paper, 
+we turn our study to examine Boundary Value Problems (BVP's). In this type of problem, the second-order DE is 
+given along with the start and end values of the function $y$. This type of problem comes along with its own 
+unique solving strategy, which we discuss below. 
+
+\section{Exploring the BVP}
+The structure of a Boundary Value Problem is described above. Instead of the initial values for the $y$ and 
+$y'$ functions, we are given the start and end values of $y$. This structure is generally represented by:
+\[
+\begin{cases}
+y'' = f(t, y, y') \\
+y(a) = y_a \\
+y(b) = y_b
+\end{cases}
+\]
+on the interval $a \leq t \leq b $ (Sauer 367). A differential equation under typical smoothness has infinitely 
+many solutions, which is why we need the constraints for $y_a$ and $y_b$. To better understand this model, the 
+example of a projectile can be used, following the differential equation $y''=-g$. To find the projectile's 
+motion, either the initial position (height) and initial velocity (or the intitial and terminal positions) are needed. 
+The latter option follows the pattern of a BVP. \par
+There are two ways to solve a BVP. The first is by conversion to an IVP. This method uses substitution of the 
+known values to solve for and find the unknown initial value for $y'$ that fit the problem. The second way to solve BVP's 
+is by using what is known as the Shooting Method, which we discuss below.
+
+\section{The Shooting Method}
+This method operates by finding the IVP that has the same solution as the BVP under consideration. A sequence of IVP's is 
+produced, converging to the correct one (Sauer 370). The slope is thus successively improved until a correct solution is 
+found. The formal structure of this method is:
+\[
+F(s) = \begin{cases}
+\text{difference between } y_b \text{ and} \\
+y(b), \text{where } y(t) \text{ is the} \\
+\text{solution of the IVP with} \\
+y(a) = y_a \text{ and } y'(a) = s
+\end{cases}
+\]
+The estimation is thus improved until $F(s) = 0$. 
+
+\section{Basic Figures}
+Several figures prove helpful in our study. Figure 1 shows the typical problem of a BVP with two boundary conditions.
+\begin{figure}
+    \centering
+    \includegraphics[width=1\textwidth]{FiguresofBVP's/BVPUniqueSolution.png}
+    \caption{BVP with a Unique Solution}
+\end{figure}
+Figure 2 shows the possibility where no solution is found for the boundary conditions that fits the provided differential 
+equation. This occurs when inputting boundary data into the system forces a false statement such as $0=1$.
+\begin{figure}
+    \centering
+    \includegraphics[width=1\textwidth]{FiguresofBVP's/BVPNoSolution.png}
+    \caption{BVP with No Solution}
+\end{figure}
+Figure 3 shows a possibility where infinite solutions are found for a given BVP. This occurs when one or more integration 
+constants drop out of the function when solving, resulting in a range of authentic solutions. 
+\begin{figure}
+    \centering
+    \includegraphics[width=1\textwidth]{FiguresofBVP's/BVPInfiniteSolutions.png}
+    \caption{BVP with Infinitely Many Solutions}
+\end{figure}
+The irregularities in the examples of Figures 2 and 3 occur in interesting relationship to the eigenvalues of the function. 
+This correlation would prove to be an interesting area of further study.
+
+\section{Further Discussion of Specific BVP}
+To aid our discussion, we will consider the specific BVP:
+$$ y''=4y, \qquad y(0)=1 \qquad y(1)=3.$$
+To evaluate this, we use a custom shooting solver produced in Python. Because this ODE is linear, our solution will also be linear. 
+Using the solver, we obtain the graph in Figure 4:
+\begin{figure}
+    \centering
+    \includegraphics[width=1\textwidth]{FiguresofBVP's/BoundaryFunctionvsInitialSlope.png}
+    \caption{Boundary Discrepancy Function vs Initial Slope}
+\end{figure}
+As seen, the boundary discrepancy crosses the x-axis ($0$) once, showing that there is one unique solution to the BVP. The root (or slope) 
+($s$) derived through the shooting method is -0.420306052825. Analytically, we obtain a slope of -0.420306052824. This is a sufficiently accurate 
+result. If we wished for greater accuracy, we could reduce the ODE solver and root-finding tolerances. This would give a more accurate result, at the 
+expense of slower computational speed. \par
+Figure 5 shows a comparison between the shooting method and the analytical method of finding the solution. It also displays the growth 
+of error due to global error accumulation as $t$ grows. 
+\begin{figure}
+    \centering
+    \includegraphics[width=1\textwidth]{FiguresofBVP's/SolutionComparisonandAbsoluteError.png}
+    \caption{Method Comparison and Error Accumulation}
+\end{figure}
+The near-exact overlap between the shooting and analytical method proves the validity of the former as a solution. A more in-depth discussion 
+of the results may be found in the associated Jupyter Notebook.
+
+\section{Conclusion}
+In this report, we analyzed the Boundary Value Problem. We distinguished it from Initial Value Problems and discussed solving methods. 
+We also applied our learning to a specific problem and compared the analytical and shooting method solutions, along with providing possible 
+adjustments for greater accuracy. Lastly, we mentioned the finding of roots $s$, or solutions, for the BVP, which facilitates creating approximations 
+of the problem. 
+
+\section{Bibliography}
+\noindent\hangindent=1.5em \hangafter=1
+Nagle, R. Kent, Edward B. Saff, and Arthur David Snider (2018). \textit{Fundamentals of Differential Equations}. 9th ed. Pearson. \\
+\hspace*{1.5em}\textsc{isbn}: 9780321977113
+
+\noindent\hangindent=1.5em \hangafter=1
+Sauer, Timothy (2017). \textit{Numerical Analysis}. 3rd ed. Pearson. \textsc{isbn}: 9780134696454.
+
+\end{document}
