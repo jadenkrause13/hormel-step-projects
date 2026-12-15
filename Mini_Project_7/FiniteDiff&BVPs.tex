@@ -1,0 +1,151 @@
+\documentclass{article}
+
+\title{Finite Differences in One-Dimensional BVP's}
+\author{Jaden Krause}
+\date{December 14, 2026}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\makeatletter
+\renewcommand{\topfraction}{0.95}           % Allow figures to use up to 95% of the page top
+\renewcommand{\textfraction}{0.05}          % Allow text to take as little as 5% of the page 
+\renewcommand{\bottomfraction}{0.95}        % Allow figures to use up to 95% of the page bottom
+\renewcommand{\floatpagefraction}{0.85}     % Allow a float page to be created even if it's only 20% full
+\setcounter{topnumber}{4}                   % Allow up to 4 figures at the top of a page
+\setcounter{bottomnumber}{4}                % Allow up to 4 figures at the bottom of a page
+\setcounter{totalnumber}{8}                 % Allow up to 8 total figures per page
+\makeatother
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Having discussed Boundary Value Problems and their behaviors, it now is important that we know how to 
+approximate them using computation. In this paper, we will examine how to use the finite difference method 
+to numerically approximate the BVP. We will also discuss how different mesh sizes affect accuracy. We will 
+also address how the problem is converted into a tridiagonal linear matrix system and how that aids our 
+problem solving process.
+
+\section{Finite Differences Applied to BVP's}
+The finite difference method is applied by replacing derivatives with their discrete forms
+$$y'(t)=\frac{y(t+h)-y(t-h)}{2h}-\frac{h^2}{6}y'''(c)$$
+and
+$$y''(t)=\frac{y(t+h)-2y(t)+y(t-h)}{h^2}+\frac{h^2}{12}f''''(c)$$
+Both methods are accurate up to and error proportional to $h^2$. Factoring a BVP using these numerical forms 
+allows us to evaluate the BVP using algebra, using which we can solve the problem. There are two possible 
+directions for the problem from here. Either, it is linear and we can use Gaussian elimination or other 
+iterative methods, or it is nonlinear and we will have to use more sophisticated methods. We will demonstrate 
+the problem solving process using finite differences by considering an example.
+
+\section{Example Problem}
+In this section, we will be evaluating the problem
+\begin{align*}
+&y''=(4t^2 + 6)y, \\
+&y(0)=0, \\
+&y(1)=e
+\end{align*}
+With exact analytical solution:
+$$ y(t)=te^{t^2} $$
+We will do this using the discrete representations of the derivative detailed above. This problem is linear, 
+which will make the problem solving process easier for us. Our interval is [0, 1], and our $h$ sizes will be 
+$\frac{1}{N}$, with $N$ being the number of intervals. We will be using several step sizes in our analysis to 
+show the accuracy of different mesh sizes, so we will leave $h$ in symbolic form in our analysis. First, let us 
+derive our formula. Taking
+$$y''=(4t^2 + 6)y, $$
+substituting the discrete form of the second derivative and solving for $0$:
+$$\frac{w_{i-1}-2w_i+w_{i+1}}{h^2}-(4t_i^2+6)w_i=0$$
+Here we are substituting $w$ to represent the function $y$, with the previous and preceding steps denoted by the 
+subscripts. Having reduced the formula down to this, we now combine the $w_i$ terms:
+\begin{align*}
+    (w_{i-1}-2w_i+w{i+1})-(4t_i^2+6)(h^2)w_i&=0 \\
+    w_{i-1}-(2+h^2(4t_i^2+6))w_i+w_{i+1}&=0
+\end{align*}
+Thus we have the fully simplified version of our problem that is ready to solve. We will begin by setting $N=4$, 
+and we will save the mesh size comparison for later. Setting $N=4, h=1/N=1/4=0.25$. This leaves us with interior 
+nodes $t_1=0.25, t_2=0.50, t_3=0.75$. Having these three values implies that our matrix will be 3x3. Let $d_i$ 
+represent $-(2+h^2(4t_i^2+6))$:
+\begin{align*}
+d_1&=-(2+0.25^2(4(0.25)^2+6))=-(2+0.0625(6.25))=-2.390625 \\
+d_2&=-(2+0.25^2(4(0.50)^2+6))=-(2+0.0625(7.00))=-2.437500 \\
+d_3&=-(2+0.25^2(4(0.75)^2+6))=-(2+0.0625(8.25))=-2.515625
+\end{align*}
+Now we use the boundary conditions to derive our 3 equations using $w_1, w_2, w_3$ to set up our matrices.
+\begin{align*}
+    \text{Row } 1 (i&=1):\qquad w_0+d_1w_1+w_2=0\implies d_1w_1+w_2=-w_0=0 \\
+    \text{Row } 2 (i&=2):\qquad w_1+d_2w_2+w_3=0 \\
+    \text{Row } 3 (i&=3):\qquad w_2+d_3w_3+w_4=0\implies w_2+d_3w_3=-w_4=-e 
+\end{align*}
+Using the coefficients of our $w$ variables in the equations above, we construct our system, in the form \textit{A}w = b
+\[
+\begin{bmatrix}
+    -2.390625 & 1 & 0 \\
+    1 & -23437500 & 1 \\
+    0 & 1 & -2.515625
+\end{bmatrix}
+\begin{bmatrix}
+    w_1 \\
+    w_2 \\
+    w_3
+\end{bmatrix}=\begin{bmatrix}
+    0 \\
+    0 \\
+    -e
+\end{bmatrix}
+\]
+As noted before, the values in the 3x3 matrix correspond to the coefficients of the $w$'s. Multiplication of the 
+matrices would yield the 3 equations we derived previously. 
+
+\section{Results}
+Solving the system using computation, we obtain the results shown in Figure 1. Table 1 shows how the $h$ sizes, 
+maximum errors, and order of convergence changes with the number of intervals $N$. As expected, the finite 
+difference method has an order of convergence equal to 2.
+\begin{figure}
+    \centering
+    \includegraphics[width=1\textwidth]{Figures_of_Finite_BVP's/MeshComparisonandExactSolution.png}
+    \caption{Solutions at different mesh sizes compared to analytical solution}
+\end{figure}
+\begin{table}[htbp]
+    \centering
+    \caption{Grid convergence results for the Finite Difference Method.}
+    \label{tab:convergence}
+    \begin{tabular}{rccc}
+        \hline
+        $N$ & $h$ & Max Error & Observed Order $p$ \\
+        \hline
+        8    & $0.1250$                  & $7.722231 \times 10^{-3}$ & --     \\
+        16   & $6.250000 \times 10^{-2}$ & $1.972430 \times 10^{-3}$ & 1.9690 \\
+        32   & $3.125000 \times 10^{-2}$ & $4.967179 \times 10^{-4}$ & 1.9895 \\
+        64   & $1.562500 \times 10^{-2}$ & $1.243016 \times 10^{-4}$ & 1.9986 \\
+        128  & $7.812500 \times 10^{-3}$ & $3.108933 \times 10^{-5}$ & 1.9994 \\
+        256  & $3.906250 \times 10^{-3}$ & $7.772809 \times 10^{-6}$ & 1.9999 \\
+        512  & $1.953125 \times 10^{-3}$ & $1.943272 \times 10^{-6}$ & 1.9999 \\
+        1024 & $9.765625 \times 10^{-4}$ & $4.858197 \times 10^{-7}$ & 2.0000 \\
+        \hline
+    \end{tabular}
+\end{table}
+A log-log scale graph of the convergence for this method is shown in Figure 2.
+\begin{figure}
+    \centering
+    \includegraphics[width=1\textwidth]{Figures_of_Finite_BVP's/LogLogConvergenceofFiniteBVPs.png}
+    \caption{Log-log convergence study of the finite difference method}
+\end{figure}
+
+\section{Brief Mention of LU Factorization}
+When solving a system with matrices like the example we solved above, computational speed, as is commonly the 
+case, is a concern. The basic process to solve our problem is to multiply both sides of the matrix equation by 
+the inverse of the 3x3 matrix containing the coefficients. This leaves the 3x1 matrix with the variables on one 
+side and the multiplication of the inverse of the 3x3 matrix by the vector with the endpoints. The problem with 
+this approach is that finding the inverse of a matrix is very difficult computationally, both taking much time 
+and having unreliable accuracy. It is to this problem that LU Factorization applies itself. \par
+LU Factorization operates by using row reduction. It changes one coefficient matrix into a multiplication of two 
+triagonal matrices, the first (L) having 0's below the main diagonal and the second (U) having 0's above it. 
+This setup facilitates the isolation of the variable matrix much better, as triagonal matrices are much 
+easier to invert. In the case of our matrix (a tridiagonal matrix), with 0's above and below the three diagonals, 
+it is easiest to use Thomas's Algorithm, a specialized version of LU Factorization that is especially adept at 
+tridiagonal matrices.
+
+\section{Conclusion}
+In this paper, we discussed the Finite Difference Method as applied to BVP's. We touched on the general approach 
+of this method, and then we demonstrated this method through an example. Lastly, we addressed LU factorization and 
+its process of solving matrix equations more efficiently.
+
+\end{document}
